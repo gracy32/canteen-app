@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>College Canteen App</title>
+<style>
+body{font-family:Arial; background:#FFF7ED; padding:15px; margin:0}
+h1{color:#EA580C; text-align:center}
+.card{background:white; border-radius:12px; padding:15px; margin:10px 0; box-shadow:0 2px 8px #ddd}
+button{background:#EA580C; color:white; border:none; padding:10px 15px; border-radius:8px; width:100%; font-size:16px; margin-top:8px}
+.veg{color:green; font-weight:bold} .nonveg{color:red; font-weight:bold}
+input,select{width:100%; padding:10px; margin:5px 0; border-radius:8px; border:1px solid #ccc}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>🍔 College Canteen</h1>
+<p style="text-align:center">No Queue. Order From Your Seat.</p>
+
+<!-- SCREEN 1: MENU -->
+<div id="screen1">
+  <h3>Screen 1: Menu</h3>
+  <select id="filter" onchange="filterFood()">
+    <option value="all">All Food</option>
+    <option value="veg">Veg Only</option>
+    <option value="nonveg">Non-Veg Only</option>
+  </select>
+  <div id="menu"></div>
+</div>
+
+<!-- SCREEN 2 & 3: QUANTITY + ORDER -->
+<div id="screen2" class="hidden">
+  <h3 id="selectedFood"></h3>
+  <label>Your Name</label>
+  <input id="studentName" placeholder="Enter your name">
+  <label>Quantity</label>
+  <input id="qty" type="number" value="1" min="1">
+  <p id="totalBill"></p>
+  <button onclick="placeOrder()">Place Order</button>
+  <button onclick="goHome()" style="background:#666">Back</button>
+</div>
+
+<!-- SCREEN 4 & 5: STATUS + TOKEN -->
+<div id="screen3" class="hidden">
+  <div class="card" style="text-align:center">
+    <h2 style="color:green">✅ Order Placed!</h2>
+    <h1 id="tokenNo"></h1>
+    <p>Your Token Number</p>
+    <p id="orderSummary"></p>
+    <h3 id="statusText">Status: Preparing... 🍳</h3>
+    <p>Show this token at counter & Pay</p>
+    <button onclick="goHome()">Order More</button>
+  </div>
+</div>
+
+<script>
+let foods = [
+  {name:"Veg Biryani", price:60, type:"veg"},
+  {name:"Chicken Biryani", price:90, type:"nonveg"},
+  {name:"Paneer Burger", price:50, type:"veg"},
+  {name:"Egg Roll", price:40, type:"nonveg"},
+  {name:"Masala Dosa", price:40, type:"veg"},
+  {name:"Chicken Fried Rice", price:80, type:"nonveg"}
+];
+let currentFood = null;
+
+function filterFood(){
+  let f = document.getElementById("filter").value;
+  let html = "";
+  foods.forEach((food, i)=>{
+    if(f==="all" || f===food.type){
+      html += `<div class="card"><b>${food.name}</b><br><span class="${food.type}">${food.type.toUpperCase()}</span> - Rs.${food.price}<br><button onclick="selectFood(${i})">Order</button></div>`;
+    }
+  });
+  document.getElementById("menu").innerHTML = html;
+}
+filterFood();
+
+function selectFood(i){
+  currentFood = foods[i];
+  document.getElementById("screen1").classList.add("hidden");
+  document.getElementById("screen2").classList.remove("hidden");
+  document.getElementById("selectedFood").innerText = currentFood.name + " - Rs." + currentFood.price;
+  document.getElementById("qty").oninput = updateBill;
+  updateBill();
+}
+function updateBill(){
+  let q = document.getElementById("qty").value;
+  document.getElementById("totalBill").innerText = "Total Bill: Rs." + (q * currentFood.price);
+}
+function placeOrder(){
+  let name = document.getElementById("studentName").value;
+  let q = document.getElementById("qty").value;
+  if(!name){ alert("Please enter your name"); return; }
+  let token = Math.floor(100 + Math.random()*900);
+  document.getElementById("screen2").classList.add("hidden");
+  document.getElementById("screen3").classList.remove("hidden");
+  document.getElementById("tokenNo").innerText = "TOKEN #" + token;
+  document.getElementById("orderSummary").innerText = name + " | " + currentFood.name + " x " + q + " | Total Rs." + (q*currentFood.price);
+  setTimeout(()=>{ document.getElementById("statusText").innerText = "Status: Ready! Please Collect 🎉"; }, 5000);
+}
+function goHome(){
+  document.getElementById("screen3").classList.add("hidden");
+  document.getElementById("screen2").classList.add("hidden");
+  document.getElementById("screen1").classList.remove("hidden");
+}
+</script>
+</body>
+</html>

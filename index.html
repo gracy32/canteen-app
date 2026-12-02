@@ -1,109 +1,111 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>College Canteen App</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gracy's Canteen</title>
 <style>
-body{font-family:Arial; background:#FFF7ED; padding:15px; margin:0}
-h1{color:#EA580C; text-align:center}
-.card{background:white; border-radius:12px; padding:15px; margin:10px 0; box-shadow:0 2px 8px #ddd}
-button{background:#EA580C; color:white; border:none; padding:10px 15px; border-radius:8px; width:100%; font-size:16px; margin-top:8px}
-.veg{color:green; font-weight:bold} .nonveg{color:red; font-weight:bold}
-input,select{width:100%; padding:10px; margin:5px 0; border-radius:8px; border:1px solid #ccc}
-.hidden{display:none}
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+  body{background:#fff7ed}
+  header{background:#ea580c;color:white;padding:20px;text-align:center}
+  header h1{font-size:28px}
+  header p{opacity:.9;margin-top:4px}
+  .container{max-width:900px;margin:0 auto;padding:16px;padding-bottom:120px}
+  .card{background:white;border-radius:16px;padding:16px;margin-bottom:14px;display:flex;gap:14px;align-items:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .emoji{font-size:42px;width:60px;text-align:center}
+  .info{flex:1}
+  .info h3{font-size:18px}
+  .info p{color:#666;font-size:13px;margin:3px 0}
+  .price{color:#ea580c;font-weight:bold}
+  .btn{background:#ea580c;color:white;border:none;padding:10px 16px;border-radius:999px;font-weight:bold;cursor:pointer}
+  .btn:active{transform:scale(.95)}
+  .qty-btn{background:#ffedd5;border:none;width:30px;height:30px;border-radius:50%;font-size:18px;cursor:pointer;font-weight:bold}
+  .cart{position:fixed;bottom:0;left:0;right:0;background:white;padding:14px 16px;box-shadow:0 -4px 20px rgba(0,0,0,.12);border-radius:20px 20px 0 0}
+  .cart-top{display:flex;justify-content:space-between;align-items:center}
+  .cart-top b{font-size:18px}
+  .order-btn{background:#16a34a;color:white;border:none;width:100%;padding:14px;border-radius:12px;font-size:16px;font-weight:bold;margin-top:10px;cursor:pointer}
+  #cartItems{font-size:13px;color:#555;margin-top:6px;max-height:80px;overflow:auto}
 </style>
 </head>
 <body>
-<h1>🍔 College Canteen</h1>
-<p style="text-align:center">No Queue. Order From Your Seat.</p>
 
-<!-- SCREEN 1: MENU -->
-<div id="screen1">
-  <h3>Screen 1: Menu</h3>
-  <select id="filter" onchange="filterFood()">
-    <option value="all">All Food</option>
-    <option value="veg">Veg Only</option>
-    <option value="nonveg">Non-Veg Only</option>
-  </select>
-  <div id="menu"></div>
-</div>
+<header>
+  <h1>🍽️ Gracy's Canteen</h1>
+  <p>Fresh • Hot • Tasty • Made with Love</p>
+</header>
 
-<!-- SCREEN 2 & 3: QUANTITY + ORDER -->
-<div id="screen2" class="hidden">
-  <h3 id="selectedFood"></h3>
-  <label>Your Name</label>
-  <input id="studentName" placeholder="Enter your name">
-  <label>Quantity</label>
-  <input id="qty" type="number" value="1" min="1">
-  <p id="totalBill"></p>
-  <button onclick="placeOrder()">Place Order</button>
-  <button onclick="goHome()" style="background:#666">Back</button>
-</div>
+<div class="container" id="menu"></div>
 
-<!-- SCREEN 4 & 5: STATUS + TOKEN -->
-<div id="screen3" class="hidden">
-  <div class="card" style="text-align:center">
-    <h2 style="color:green">✅ Order Placed!</h2>
-    <h1 id="tokenNo"></h1>
-    <p>Your Token Number</p>
-    <p id="orderSummary"></p>
-    <h3 id="statusText">Status: Preparing... 🍳</h3>
-    <p>Show this token at counter & Pay</p>
-    <button onclick="goHome()">Order More</button>
+<div class="cart">
+  <div class="cart-top">
+    <span>🛒 Your Cart: <b id="count">0 items</b></span>
+    <b>Total: ₹<span id="total">0</span></b>
   </div>
+  <div id="cartItems">Cart is empty. Add something tasty!</div>
+  <button class="order-btn" onclick="orderWhatsApp()">Place Order on WhatsApp 📲</button>
 </div>
 
 <script>
-let foods = [
-  {name:"Veg Biryani", price:60, type:"veg"},
-  {name:"Chicken Biryani", price:90, type:"nonveg"},
-  {name:"Paneer Burger", price:50, type:"veg"},
-  {name:"Egg Roll", price:40, type:"nonveg"},
-  {name:"Masala Dosa", price:40, type:"veg"},
-  {name:"Chicken Fried Rice", price:80, type:"nonveg"}
+const items = [
+  {id:1, name:"Idli (2 Pcs)", desc:"Soft idli with sambar & chutney", price:30, emoji:"🍚"},
+  {id:2, name:"Masala Dosa", desc:"Crispy dosa with potato masala", price:50, emoji:"🥞"},
+  {id:3, name:"Chicken Biryani", desc:"Hot dum biryani with raita", price:120, emoji:"🍛"},
+  {id:4, name:"Veg Fried Rice", desc:"Spicy fried rice with veggies", price:80, emoji:"🍜"},
+  {id:5, name:"Tea", desc:"Hot masala chai", price:15, emoji:"☕"},
+  {id:6, name:"Cool Drink", desc:"Chilled coke / sprite", price:25, emoji:"🥤"},
 ];
-let currentFood = null;
 
-function filterFood(){
-  let f = document.getElementById("filter").value;
-  let html = "";
-  foods.forEach((food, i)=>{
-    if(f==="all" || f===food.type){
-      html += `<div class="card"><b>${food.name}</b><br><span class="${food.type}">${food.type.toUpperCase()}</span> - Rs.${food.price}<br><button onclick="selectFood(${i})">Order</button></div>`;
-    }
-  });
-  document.getElementById("menu").innerHTML = html;
-}
-filterFood();
+let cart = {};
 
-function selectFood(i){
-  currentFood = foods[i];
-  document.getElementById("screen1").classList.add("hidden");
-  document.getElementById("screen2").classList.remove("hidden");
-  document.getElementById("selectedFood").innerText = currentFood.name + " - Rs." + currentFood.price;
-  document.getElementById("qty").oninput = updateBill;
-  updateBill();
+function renderMenu(){
+  document.getElementById('menu').innerHTML = items.map(item=>`
+    <div class="card">
+      <div class="emoji">${item.emoji}</div>
+      <div class="info">
+        <h3>${item.name}</h3>
+        <p>${item.desc}</p>
+        <span class="price">₹${item.price}</span>
+      </div>
+      <button class="btn" onclick="addToCart(${item.id})">+ Add</button>
+    </div>
+  `).join('');
 }
-function updateBill(){
-  let q = document.getElementById("qty").value;
-  document.getElementById("totalBill").innerText = "Total Bill: Rs." + (q * currentFood.price);
+
+function addToCart(id){
+  cart[id] = (cart[id]||0)+1;
+  updateCart();
 }
-function placeOrder(){
-  let name = document.getElementById("studentName").value;
-  let q = document.getElementById("qty").value;
-  if(!name){ alert("Please enter your name"); return; }
-  let token = Math.floor(100 + Math.random()*900);
-  document.getElementById("screen2").classList.add("hidden");
-  document.getElementById("screen3").classList.remove("hidden");
-  document.getElementById("tokenNo").innerText = "TOKEN #" + token;
-  document.getElementById("orderSummary").innerText = name + " | " + currentFood.name + " x " + q + " | Total Rs." + (q*currentFood.price);
-  setTimeout(()=>{ document.getElementById("statusText").innerText = "Status: Ready! Please Collect 🎉"; }, 5000);
+
+function updateCart(){
+  let total=0, count=0, text="";
+  for(let id in cart){
+    let item = items.find(i=>i.id==id);
+    let qty = cart[id];
+    total += item.price*qty;
+    count += qty;
+    text += `${item.emoji} ${item.name} x ${qty} = ₹${item.price*qty}<br>`;
+  }
+  document.getElementById('total').innerText = total;
+  document.getElementById('count').innerText = count + " items";
+  document.getElementById('cartItems').innerHTML = count==0 ? "Cart is empty. Add something tasty!" : text;
 }
-function goHome(){
-  document.getElementById("screen3").classList.add("hidden");
-  document.getElementById("screen2").classList.add("hidden");
-  document.getElementById("screen1").classList.remove("hidden");
+
+function orderWhatsApp(){
+  if(Object.keys(cart).length==0){ alert("Cart is empty! Add something first."); return; }
+  let msg = "Hello Gracy's Canteen! I want to order:%0A%0A";
+  let total=0;
+  for(let id in cart){
+    let item = items.find(i=>i.id==id);
+    let qty = cart[id];
+    total += item.price*qty;
+    msg += `${item.name} x ${qty} = Rs.${item.price*qty}%0A`;
+  }
+  msg += `%0A Total: Rs.${total}`;
+  // REPLACE 919999999999 WITH YOUR WHATSAPP NUMBER
+  window.open(`https://wa.me/7842468249?text=${msg}`, '_blank');
 }
+
+renderMenu();
 </script>
 </body>
 </html>
